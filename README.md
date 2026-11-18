@@ -26,7 +26,6 @@ Internet
    │       └── SSO portal (TOTP 2FA)
    │
    ├─ [qBittorrent] qbittorrent.jaganin.duckdns.org  (protected)
-   ├─ [Alfred]      alfred.jaganin.duckdns.org        (protected)
    └─ [Traefik UI]  traefik.jaganin.duckdns.org       (protected)
 ```
 
@@ -45,7 +44,6 @@ Internet
 | `auth.jaganin.duckdns.org`        | Authelia portal             | —    |
 | `traefik.jaganin.duckdns.org`     | Traefik dashboard           | ✅   |
 | `qbittorrent.jaganin.duckdns.org` | qBittorrent (localhost:8080)| ✅   |
-| `alfred.jaganin.duckdns.org`      | OpenClaw Alfred (port 18789)| ✅   |
 | `mycgp.jaganin.duckdns.org`       | MyCGP (localhost:8020)      | ✅   |
 | `leboncoin.jaganin.duckdns.org`   | leboncoin-mcp (Docker, port 8040) | ✅ |
 

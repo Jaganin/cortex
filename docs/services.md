@@ -26,7 +26,7 @@ Traefik requires the provider namespace explicitly whenever it differs from the
 router's own provider.
 
 Only containers that actually run on Cortex's `proxy` Docker network are candidates for
-labels. Native services (Jeedom, qBittorrent, Synology, Alfred...) stay in the file
+labels. Native services (Jeedom, qBittorrent, Synology...) stay in the file
 provider below — there's no container for the Docker provider to attach labels to.
 
 ### Blue/green deployments
@@ -258,7 +258,6 @@ Point the service's OAuth settings to:
 | Authelia | `auth.` | — | — | Portail auth |
 | Traefik dashboard | `traefik.` | ✅ | ❌ | |
 | qBittorrent | `qbittorrent.` | ✅ | ❌ | |
-| Alfred | `alfred.` | ✅ | ❌ | |
 | Paperless | `paperless.` | ❌ bypass | ✅ | SSO Authelia OIDC (allauth 65.x) |
 | OpenHands | `openhands.` | ✅ | ❌ | |
 | Homepage | `dashboard.` | ✅ | ❌ | |

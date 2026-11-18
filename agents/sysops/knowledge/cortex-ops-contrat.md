@@ -18,7 +18,7 @@ l'API Docker via un proxy qui n'autorise que les `GET` sur les conteneurs et les
 | `disk_usage` | usage et inodes par montage (dont `/mnt/synology`, `synology_mounted`) | `df` par le collecteur |
 | `docker_ps` | conteneurs : état, santé, nombre de redémarrages, démarrage, projet compose | API Docker (GET) |
 | `docker_image_versions` | image:tag, id, digest et label de version en cours, par stack compose | API Docker (GET) |
-| `service_health` | joignabilité HTTP des services natifs (qBittorrent, OpenClaw, Jeedom, Synology) | sondes anonymes, liste dans `cortex-ops/config.yml` |
+| `service_health` | joignabilité HTTP des services natifs (qBittorrent, Jeedom, Synology) | sondes anonymes, liste dans `cortex-ops/config.yml` |
 | `journal_errors` | erreurs (priorité ≤ err) des dernières 24 h agrégées par unité, un exemple masqué et tronqué | journal systemd de l'hôte |
 | `backup_status` | dernière sauvegarde réussie par cible, `ok` / `stale` / `failed` / `unknown` | `/var/lib/cortex-ops/backups/<cible>.json`, écrit par le script de sauvegarde |
 | `cert_expiry` | certificat servi par Traefik par hôte : SAN, émetteur, expiration, jours restants | poignée de main TLS avec `traefik:443` (jamais `acme.json`) |
