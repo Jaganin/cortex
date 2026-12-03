@@ -20,11 +20,6 @@ http:
         servers:
           - url: "http://host.docker.internal:8080"
 
-    alfred:
-      loadBalancer:
-        servers:
-          - url: "http://host.docker.internal:18789"
-
     jellyfin:
       loadBalancer:
         servers:
@@ -210,21 +205,6 @@ http:
         - authelia
         - secure-headers
       service: qbittorrent
-
-    alfred:
-      rule: "Host(`alfred.jaganin.duckdns.org`)"
-      entrypoints:
-        - websecure
-      tls:
-        certResolver: duckdns
-        domains:
-          - main: "jaganin.duckdns.org"
-            sans:
-              - "*.jaganin.duckdns.org"
-      middlewares:
-        - authelia
-        - secure-headers
-      service: alfred
 
     jellyfin:
       rule: "Host(`jellyfin.jaganin.duckdns.org`)"

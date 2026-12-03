@@ -44,14 +44,14 @@ Traefik handles wildcard certificates via **Let's Encrypt DNS-01** challenge usi
 
 ## Docker network
 
-All containers share the `proxy` Docker network. Non-Docker services (qBittorrent, OpenClaw running natively) are reached via `localhost` or `host.docker.internal` from within Traefik's dynamic config.
+All containers share the `proxy` Docker network. Non-Docker services (qBittorrent running natively) are reached via `localhost` or `host.docker.internal` from within Traefik's dynamic config.
 
 ## Providers: file + Docker
 
 Traefik is configured with two providers at once:
 
 - **File** (`traefik/dynamic/*.yml`) — authoritative for every native/non-Docker
-  service (Jeedom, qBittorrent, Alfred, Synology...) and for any Docker service not
+  service (Jeedom, qBittorrent, Synology...) and for any Docker service not
   yet migrated to labels. This stays the default for new services unless they run in
   a container on the `proxy` network.
 - **Docker** (`traefik.yml`, `providers.docker`) — opt-in via `traefik.enable=true`

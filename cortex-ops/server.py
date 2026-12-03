@@ -410,7 +410,7 @@ def _probe(url: str) -> dict:
 @mcp.tool(annotations=READ_ONLY)
 def service_health() -> dict:
     """HTTP reachability of the native services listed in cortex-ops/config.yml
-    (qBittorrent, OpenClaw, Jeedom...). Probes are anonymous: 401/403 count as up."""
+    (qBittorrent, Jeedom...). Probes are anonymous: 401/403 count as up."""
     return {
         "services": [{"name": s["name"], "url": s["url"], **_probe(s["url"])}
                      for s in _config().get("services") or []],

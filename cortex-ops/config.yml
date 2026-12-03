@@ -7,8 +7,6 @@
 services:
   - name: qbittorrent
     url: http://host.docker.internal:8080
-  - name: openclaw-alfred
-    url: http://host.docker.internal:18789
   - name: jeedom
     url: https://192.168.1.2
   - name: synology

@@ -43,7 +43,7 @@ entryPoints:
 
 providers:
   # File provider — authoritative for native/non-Docker services (jeedom, qbittorrent,
-  # alfred, synology...) and for any Docker service not yet migrated to labels.
+  # synology...) and for any Docker service not yet migrated to labels.
   file:
     directory: /etc/traefik/dynamic
     watch: true
