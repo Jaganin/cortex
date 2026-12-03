@@ -137,8 +137,13 @@ les requêtes validées par Authelia. Deux middlewares dans `traefik/dynamic/mid
   la valeur, donc un `X-Proxy-Auth` envoyé par le client est remplacé.
 - `autoclaude-strip-identity` : met à `""` (donc supprime) `X-Proxy-Auth`, `Remote-User`,
   `Remote-Groups`, `Remote-Name` et `Remote-Email`. Appliqué aux routeurs qui contournent
-  Authelia — `autoclaude-widget`, `autoclaude-credentials` et `autoclaude-mcp` — pour
-  qu'un client ne puisse jamais y faire passer une identité.
+  Authelia — `autoclaude-widget`, `autoclaude-credentials`, `autoclaude-mcp` et
+  `autoclaude-attachments` — pour qu'un client ne puisse jamais y faire passer une identité.
+
+Le routeur `autoclaude-attachments` expose uniquement `/api/attachments/` directement
+sur l'orchestrateur (port `8000`). L'upload contourne Authelia grâce à un jeton
+aléatoire à usage unique, valable 10 minutes ; il évite aussi la limite de taille
+du corps des requêtes du nginx du dashboard.
 
 Le secret se génère avec `openssl rand -hex 32` et doit être **identique des deux
 côtés** :

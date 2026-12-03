@@ -404,6 +404,22 @@ http:
         - secure-headers
       service: autoclaude-orchestrator
 
+    autoclaude-attachments:
+      rule: "Host(`autoclaude.jaganin.duckdns.org`) && PathPrefix(`/api/attachments/`)"
+      priority: 100
+      entrypoints:
+        - websecure
+      tls:
+        certResolver: duckdns
+        domains:
+          - main: "jaganin.duckdns.org"
+            sans:
+              - "*.jaganin.duckdns.org"
+      middlewares:
+        - autoclaude-strip-identity
+        - secure-headers
+      service: autoclaude-orchestrator
+
     radarr:
       rule: "Host(`radarr.jaganin.duckdns.org`)"
       entrypoints:
@@ -521,4 +537,3 @@ http:
         - authelia
         - secure-headers
       service: ghostfolio
-

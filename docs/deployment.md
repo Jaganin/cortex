@@ -130,8 +130,9 @@ Traefik ajoute l'en-tête `X-Proxy-Auth` sur les requêtes vers
 `https://autoclaude.jaganin.duckdns.org` validées par Authelia. L'orchestrateur s'en sert
 pour vérifier qu'une requête est bien passée par Authelia, car ses ports `8000` et `3001`
 sont aussi joignables directement sur l'hôte. Sur les routes qui contournent Authelia
-(widget, `/api/credentials`, `/mcp`), Traefik supprime `X-Proxy-Auth` et les en-têtes
-`Remote-*` envoyés par le client. Détails dans `docs/services.md`.
+(widget, `/api/credentials`, `/mcp`, `/api/attachments/`), Traefik supprime
+`X-Proxy-Auth` et les en-têtes `Remote-*` envoyés par le client. Détails dans
+`docs/services.md`.
 
 1. Générer le secret :
    ```bash
