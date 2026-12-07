@@ -26,9 +26,12 @@ triggers:
     schedule: "0 6 * * 1,4"
 concurrency: skip
 
-# SSH access to Cortex and the Raspberry Pi (whitelisted commands enforced on the machine,
-# restricted key + sudoers) is pending Jaganin/AutoClaude#491. Once delivered, declare
-# `ssh: [{ref: cortex}, {ref: pi}]` here. Until then the agent has no access to the hosts.
+# SSH commands are restricted by the dedicated account and host-side whitelist.
+# The private key remains in the AutoClaude orchestrator (Jaganin/AutoClaude#491).
+ssh:
+  - ref: cortex
+  - ref: pi
+
 mcp:
   - ref: autoclaude
     tools:
