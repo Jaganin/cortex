@@ -42,9 +42,13 @@ Aucun shell libre : n'essaie pas de commandes hors whitelist, ni de rebond vers 
    publiées, conteneurs redémarrés en boucle ou `unhealthy`.
 4. Classer chaque constat par urgence :
    - **P1** : faille de sécurité exploitable sur un service exposé (Traefik, Authelia),
-     disque presque plein, sauvegarde en échec, certificat < 14 jours ;
+     disque presque plein (moins de 100 Go libres), sauvegarde en échec, certificat < 14 jours ;
    - **P2** : patchs de sécurité OS, montées mineures/patch, redémarrage requis ;
    - **P3** : montées majeures, nettoyage, améliorations.
+
+   Espace disque : tant qu'un volume ou un partage (dont le partage Media du Synology) garde
+   **au moins 100 Go libres**, il n'y a pas lieu de s'inquiéter, quel que soit son
+   pourcentage d'occupation. Pas de ticket ; le mentionner au plus dans le bilan.
 5. Pour chaque sujet, vérifier d'abord les doublons (tickets ouverts via `board_list`,
    mémoire). Si un ticket existe, le commenter plutôt qu'en créer un second.
 6. Finir par un bilan : ce qui est sain, ce qui est ouvert, ce qui attend l'humain.
