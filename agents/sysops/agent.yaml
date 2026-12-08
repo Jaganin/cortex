@@ -28,10 +28,11 @@ concurrency: skip
 
 # SSH through the orchestrator's `ssh_run` tool (Jaganin/AutoClaude#491): the private key
 # stays in AutoClaude, and the `sysops` account on the host only runs its whitelisted
-# gateway. Add `- ref: pi` once the Raspberry Pi is declared in the AutoClaude catalogue,
+# gateway. Each `ref` must exist in the AutoClaude SSH catalogue (with its key secret),
 # otherwise the revision is invalid.
 ssh:
   - ref: cortex
+  - ref: pi
 
 mcp:
   - ref: autoclaude
