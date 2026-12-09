@@ -78,7 +78,7 @@ cortex/
 │   ├── install.sh            # Bootstrap script (run as root)
 │   └── update-duckdns.sh     # DuckDNS IP updater (cron)
 ├── agents/
-│   └── sysops/               # Agent AutoClaude SysOps (patchs OS, montées de version)
+│   └── sysops/               # Agent AutoClaude SysOps (mises à jour apt de Cortex et du Pi, montées de version)
 └── docs/
     ├── architecture.md       # Detailed architecture
     ├── deployment.md         # Step-by-step deployment guide
