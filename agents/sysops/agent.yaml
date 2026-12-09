@@ -50,6 +50,11 @@ ssh:
       - "ls -l /var/run/reboot-required*"
       - "journalctl -p err -b --no-pager -n *"
       - "journalctl -u * --since * --no-pager"
+      - "pgrep -a apt-get"
+      - "pgrep -a dpkg"
+      - "pgrep -a unattended-upgr"
+      - "dpkg --audit"
+      - "sudo -n dpkg --force-confdef --force-confold --configure -a"
       - "sudo -n apt-get update"
       - "sudo -n apt-get -y --with-new-pkgs -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade"
       - "docker ps*"
@@ -98,6 +103,11 @@ ssh:
       - "ls -l /var/run/reboot-required*"
       - "journalctl -p err -b --no-pager -n *"
       - "journalctl -u * --since * --no-pager"
+      - "pgrep -a apt-get"
+      - "pgrep -a dpkg"
+      - "pgrep -a unattended-upgr"
+      - "dpkg --audit"
+      - "sudo -n dpkg --force-confdef --force-confold --configure -a"
       - "sudo -n apt-get update"
       - "sudo -n apt-get -y --with-new-pkgs -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade"
       - "vcgencmd measure_temp"
@@ -157,7 +167,7 @@ memory:
 
 budget:
   max_turns: 100
-  max_duration: 40m
+  max_duration: 90m
   priority: P2
   quota_share: 10%
 

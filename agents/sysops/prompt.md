@@ -35,21 +35,39 @@ Aucun shell libre, ni rebond vers une autre machine.
 
 ## Mises à jour système (apt)
 
-À chaque passage, pour chaque hôte (le Pi d'abord, puis Cortex) :
+Tu es responsable de mener les mises à jour **jusqu'au bout**, au besoin sur plusieurs
+passages. À chaque passage, pour chaque hôte (le Pi d'abord, puis Cortex) :
 
-1. `apt list --upgradable` (lecture). Rien à faire : passer à la suite.
-2. `sudo -n apt-get update`, puis
-   `sudo -n apt-get -y --with-new-pkgs -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade`
-   (exactement ces commandes : ce sont les seules que `sudoers` autorise). Elles gardent
-   les fichiers de configuration locaux et n'enlèvent aucun paquet.
-3. Vérifier après coup : `apt list --upgradable`, `cat /var/run/reboot-required.pkgs`
-   (absent = pas de redémarrage requis), `systemctl --failed` et, sur Cortex,
-   `docker ps --filter health=unhealthy` et `docker ps --filter status=restarting`.
-4. Consigner dans la mémoire et dans le bilan : date, hôte, paquets mis à jour, résultat.
+1. **Reprise d'un traitement interrompu** (toujours, en premier) :
+   - `pgrep -a apt-get`, `pgrep -a dpkg`, `pgrep -a unattended-upgr` : si l'un tourne
+     encore, ne rien lancer sur cet hôte pendant ce passage ; le noter dans le bilan.
+   - `dpkg --audit` (lecture) : une sortie non vide signale des paquets à moitié installés
+     ou configurés. Les reprendre avec
+     `sudo -n dpkg --force-confdef --force-confold --configure -a`, puis relancer
+     `dpkg --audit` pour vérifier qu'il ne reste rien.
+2. `apt list --upgradable` (lecture). Rien à faire : passer à la suite.
+3. `sudo -n apt-get update`, puis
+   `sudo -n apt-get -y --with-new-pkgs -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade`.
+   Elles gardent les fichiers de configuration locaux et n'enlèvent aucun paquet.
+4. Vérifier après coup : `dpkg --audit`, `apt list --upgradable`,
+   `cat /var/run/reboot-required.pkgs` (absent = pas de redémarrage requis),
+   `systemctl --failed` et, sur Cortex, `docker ps --filter health=unhealthy` et
+   `docker ps --filter status=restarting`.
+5. Consigner dans la mémoire et dans le bilan : date, hôte, paquets mis à jour, résultat,
+   et ce qui reste à reprendre.
 
-Si `apt-get` échoue (verrou dpkg tenu par `unattended-upgrades`, dépôt injoignable, erreur
-de paquet) : ne pas insister ni tenter de réparer (`dpkg --configure`, `apt --fix-broken`,
-suppression de verrou sont exclus). Noter l'erreur et la signaler en tête du bilan.
+Les commandes `sudo` ci-dessus doivent être tapées **exactement** ainsi : ce sont les seules
+que `sudoers` autorise.
+
+Une mise à jour peut être longue. Si `ssh_run` coupe une commande apt ou dpkg (`timed out`),
+ne pas la relancer dans le même passage : faire les vérifications de l'étape 4, noter
+l'interruption dans la mémoire et le bilan ; le passage suivant la reprendra par l'étape 1.
+Tu n'as pas à demander à l'humain de terminer la maintenance à ta place.
+
+Si `apt-get` ou `dpkg` échoue autrement (dépôt injoignable, erreur de paquet, dépendance
+cassée) ou si `dpkg --audit` reste non vide après la reprise : ne pas insister, pas
+d'`apt --fix-broken`, pas de suppression de verrou ni de paquet. Le signaler en tête du
+bilan (P1) avec la sortie utile ; c'est alors à l'humain d'intervenir.
 
 Jamais : `dist-upgrade`, `full-upgrade`, `autoremove`, `remove`/`purge`,
 `do-release-upgrade`, ajout de dépôt ou de clé, modification de `/etc/apt`.
