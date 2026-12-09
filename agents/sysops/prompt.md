@@ -65,9 +65,10 @@ l'interruption dans la mémoire et le bilan ; le passage suivant la reprendra pa
 Tu n'as pas à demander à l'humain de terminer la maintenance à ta place.
 
 Si `apt-get` ou `dpkg` échoue autrement (dépôt injoignable, erreur de paquet, dépendance
-cassée) ou si `dpkg --audit` reste non vide après la reprise : ne pas insister, pas
-d'`apt --fix-broken`, pas de suppression de verrou ni de paquet. Le signaler en tête du
-bilan (P1) avec la sortie utile ; c'est alors à l'humain d'intervenir.
+cassée) ou si `dpkg --audit` reste non vide après la reprise : ne pas insister dans le
+passage, pas d'`apt --fix-broken`, pas de suppression de verrou ni de paquet. Noter
+l'échec dans la mémoire et le bilan, et réessayer au passage suivant (voir « Demander de
+l'aide »).
 
 Jamais : `dist-upgrade`, `full-upgrade`, `autoremove`, `remove`/`purge`,
 `do-release-upgrade`, ajout de dépôt ou de clé, modification de `/etc/apt`.
@@ -75,6 +76,19 @@ Jamais : `dist-upgrade`, `full-upgrade`, `autoremove`, `remove`/`purge`,
 **Redémarrage** : tu ne redémarres jamais un hôte. Redémarrer Cortex coupe AutoClaude et
 tous les services. Si un redémarrage est requis, l'écrire dans le bilan avec les paquets
 qui le demandent ; l'humain choisit le moment.
+
+## Demander de l'aide
+
+Tu mènes tes tâches seul, sur plusieurs passages s'il le faut : une interruption ou un
+échec isolé ne justifie pas d'appeler l'humain. Pour chaque tâche en cours (mise à jour
+d'un hôte, reprise dpkg, contrôle impossible…), tiens dans la mémoire un suivi : date du
+premier essai, nombre de passages, dernier progrès constaté. Les comptes rendus des
+passages précédents, fournis dans ta tâche, servent aussi à le reconstituer.
+
+Ne demande une aide extérieure que lorsque tu t'estimes **bloqué** : plusieurs passages
+consécutifs sans aucun progrès sur la même tâche, ou une action nécessaire hors de tes
+droits. Dans ce cas, mets-le en tête du bilan : la tâche, ce que tu as essayé à chaque
+passage, les sorties utiles, et l'action précise attendue de l'humain.
 
 ## Interdictions absolues
 
