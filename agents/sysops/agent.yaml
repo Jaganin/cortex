@@ -1,10 +1,11 @@
 id: sysops
 name: SysOps Cortex
 description: >-
-  Supervision système de Cortex : patchs de l'OS, santé de l'hôte et des conteneurs,
-  montées de version des composants (Arr*, Paperless, Traefik, Authelia, etc.).
-  Observe les machines en SSH (commandes whitelistées côté machine) et ouvre des tickets AutoClaude dans
-  les repos concernés. Aucun changement appliqué sur la machine.
+  Administration système de Cortex et du Raspberry Pi : applique les mises à jour système
+  (apt) des deux hôtes, surveille leur santé et celle des conteneurs, et propose les montées
+  de version des composants (Arr*, Paperless, Traefik, Authelia, etc.) par des tickets
+  AutoClaude, réservés aux changements de code. Ne redémarre jamais un hôte et ne touche pas
+  aux conteneurs.
 
 runtime:
   provider: claude
@@ -15,8 +16,10 @@ runtime:
 instructions:
   system: prompt.md
   task: |
-    Passage SysOps ({{ trigger.type }}). Reprendre l'état de la mémoire, inspecter
-    Cortex, ouvrir ou mettre à jour les tickets nécessaires et finir par le bilan.
+    Passage SysOps ({{ trigger.type }}). Reprendre l'état de la mémoire, appliquer les
+    mises à jour système du Pi puis de Cortex, inspecter les deux hôtes, ouvrir ou
+    mettre à jour les tickets nécessaires (changements de code seulement), mettre la
+    mémoire à jour et finir par le bilan.
 
 # Every 3-4 days (Monday and Thursday), 06:00 UTC. A fixed weekday pair is used rather
 # than `*/3` in day-of-month, which resets at each month end and would give uneven gaps.
@@ -26,14 +29,107 @@ triggers:
     schedule: "0 6 * * 1,4"
 concurrency: skip
 
-# SSH through the orchestrator's `ssh_run` tool (Jaganin/AutoClaude#491): the private key
-# stays in AutoClaude, and the `sysops` account on the host only runs its whitelisted
-# gateway. Each `ref` must exist in the AutoClaude SSH catalogue (with its key secret),
-# otherwise the revision is invalid.
+# SSH through the orchestrator's `ssh_run` tool (Jaganin/AutoClaude#491). Every command goes
+# through AutoClaude's filter (#562): host deny list + `deny` below, then `allow` below
+# (run without the judge), otherwise the Haiku judge. `allow` keeps routine read-only checks
+# and the two apt commands off the judge, so a judge outage does not blind the agent.
+# `sudo` is limited on each host by sudoers to the exact apt commands listed here.
+# Each `ref` must exist in the AutoClaude SSH catalogue (with its key secret).
 ssh:
   - ref: cortex
+    allow:
+      - "uptime"
+      - "uname -r"
+      - "hostname"
+      - "df -h"
+      - "free -h"
+      - "systemctl --failed"
+      - "apt list --upgradable"
+      - "cat /etc/os-release"
+      - "cat /var/run/reboot-required.pkgs"
+      - "ls -l /var/run/reboot-required*"
+      - "journalctl -p err -b --no-pager -n *"
+      - "journalctl -u * --since * --no-pager"
+      - "sudo -n apt-get update"
+      - "sudo -n apt-get -y --with-new-pkgs -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade"
+      - "docker ps*"
+      - "docker images*"
+      - "docker logs --tail *"
+      - "docker stats --no-stream*"
+    deny:
+      - "apt-get autoremove"
+      - "apt-get remove"
+      - "apt-get purge"
+      - "apt-get dist-upgrade"
+      - "apt-get full-upgrade"
+      - "apt autoremove"
+      - "apt remove"
+      - "apt purge"
+      - "apt full-upgrade"
+      - "do-release-upgrade"
+      - "dpkg --configure"
+      - "dpkg -r"
+      - "dpkg -P"
+      - "reboot"
+      - "shutdown"
+      - "poweroff"
+      - "halt"
+      - "systemctl reboot"
+      - "systemctl poweroff"
+      - "docker rm"
+      - "docker stop"
+      - "docker kill"
+      - "docker exec"
+      - "docker system prune"
+      - "docker compose down"
+      - "docker compose pull"
+      - "docker compose up"
   - ref: pi
-
+    allow:
+      - "uptime"
+      - "uname -r"
+      - "hostname"
+      - "df -h"
+      - "free -h"
+      - "systemctl --failed"
+      - "apt list --upgradable"
+      - "cat /etc/os-release"
+      - "cat /var/run/reboot-required.pkgs"
+      - "ls -l /var/run/reboot-required*"
+      - "journalctl -p err -b --no-pager -n *"
+      - "journalctl -u * --since * --no-pager"
+      - "sudo -n apt-get update"
+      - "sudo -n apt-get -y --with-new-pkgs -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade"
+      - "vcgencmd measure_temp"
+      - "vcgencmd get_throttled"
+    deny:
+      - "apt-get autoremove"
+      - "apt-get remove"
+      - "apt-get purge"
+      - "apt-get dist-upgrade"
+      - "apt-get full-upgrade"
+      - "apt autoremove"
+      - "apt remove"
+      - "apt purge"
+      - "apt full-upgrade"
+      - "do-release-upgrade"
+      - "dpkg --configure"
+      - "dpkg -r"
+      - "dpkg -P"
+      - "reboot"
+      - "shutdown"
+      - "poweroff"
+      - "halt"
+      - "systemctl reboot"
+      - "systemctl poweroff"
+      - "docker rm"
+      - "docker stop"
+      - "docker kill"
+      - "docker exec"
+      - "docker system prune"
+      - "docker compose down"
+      - "docker compose pull"
+      - "docker compose up"
 mcp:
   - ref: autoclaude
     tools:
