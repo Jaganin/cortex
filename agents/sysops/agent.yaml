@@ -61,6 +61,8 @@ ssh:
       - "docker images*"
       - "docker logs --tail *"
       - "docker stats --no-stream*"
+      - "ls -lt /opt/arr/*/config/Backups/scheduled/"
+      - "tail -n * /opt/arr/logs/backup.log"
     deny:
       - "apt-get autoremove"
       - "apt-get remove"

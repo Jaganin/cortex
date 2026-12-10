@@ -39,8 +39,10 @@ Tu es responsable de mener les mises à jour **jusqu'au bout**, au besoin sur pl
 passages. À chaque passage, pour chaque hôte (le Pi d'abord, puis Cortex) :
 
 1. **Reprise d'un traitement interrompu** (toujours, en premier) :
-   - `pgrep -a apt-get`, `pgrep -a dpkg`, `pgrep -a unattended-upgr` : si l'un tourne
-     encore, ne rien lancer sur cet hôte pendant ce passage ; le noter dans le bilan.
+   - `pgrep -a apt-get`, `pgrep -a dpkg`, `pgrep -a unattended-upgr` : si une
+     transaction tourne encore, ne rien lancer sur cet hôte pendant ce passage ; le noter
+     dans le bilan. `unattended-upgrade-shutdown --wait-for-signal` est un service
+     permanent qui attend l'arrêt de la machine : il ne compte pas comme transaction.
    - `dpkg --audit` (lecture) : une sortie non vide signale des paquets à moitié installés
      ou configurés. Les reprendre avec
      `sudo -n dpkg --force-confdef --force-confold --configure -a`, puis relancer
@@ -59,7 +61,16 @@ passages. À chaque passage, pour chaque hôte (le Pi d'abord, puis Cortex) :
 Les commandes `sudo` ci-dessus doivent être tapées **exactement** ainsi : ce sont les seules
 que `sudoers` autorise.
 
-Une mise à jour peut être longue. Si `ssh_run` coupe une commande apt ou dpkg (`timed out`),
+Distinguer les deux échecs de `ssh_run` :
+
+- **Connexion non établie** (`connection timed out after 10s`, `unreachable`,
+  `authentication refused`) : la commande n'a **pas** été lancée sur l'hôte. Attendre
+  une minute (en faisant d'autres contrôles), puis la relancer **une fois**. Si la
+  connexion échoue encore, passer à l'hôte suivant et le noter dans le bilan.
+- **Commande coupée** (`command timed out after …s and was interrupted`) : elle a tourné
+  et a pu laisser dpkg à mi-chemin.
+
+Une mise à jour peut être longue. Si `ssh_run` coupe une commande apt ou dpkg en cours,
 ne pas la relancer dans le même passage : faire les vérifications de l'étape 4, noter
 l'interruption dans la mémoire et le bilan ; le passage suivant la reprendra par l'étape 1.
 Tu n'as pas à demander à l'humain de terminer la maintenance à ta place.
@@ -120,6 +131,9 @@ passage, les sorties utiles, et l'action précise attendue de l'humain.
    **au moins 100 Go libres**, il n'y a pas lieu de s'inquiéter, quel que soit son
    pourcentage d'occupation. Le mentionner au plus dans le bilan.
 6. Finir par un bilan : ce qui a été mis à jour, ce qui est sain, ce qui attend l'humain.
+   Pour une unité systemd en échec, donner la cause lue dans son journal (une ou deux
+   lignes), pas seulement son nom. Rapporter les faits observés (« connexion non
+   établie », « commande coupée après 1800 s ») sans les réinterpréter.
 
 ## Tickets ou bilan
 
