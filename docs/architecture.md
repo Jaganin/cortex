@@ -76,24 +76,9 @@ to `v3.6` alongside re-enabling the provider.
 
 ### Rollback
 
-Traefik is the household's single internet entry point, so a bad config here takes
-everything down at once. If the Docker provider or the v3.6 bump misbehaves in
-production:
-
-```bash
-cd /opt/cortex-internet
-git revert <this-PR's-merge-commit>   # or: git checkout <previous-commit> -- docker-compose.yml traefik/traefik.yml
-docker compose up -d traefik
-```
-
-This drops back to file-provider-only routing (`traefik:v3.3`, no socket mount) —
-every service that was already on the file provider is unaffected, since it was never
-the file provider that changed. A service already migrated to Docker labels (currently
-leboncoin-mcp) would go down along with the rollback until its `services.yml` entry is
-restored too (`git show <pre-migration-commit>:traefik/dynamic/services.yml`) — which
-is why each migration validates the label-based router against real traffic (checked
-here via `curl --resolve` for the expected response) before its file entry is removed,
-rather than deleting it in the same step the labels are added.
+For the v3.8.2 upgrade, use the backup and rollback procedure in
+[`docs/deployment.md`](deployment.md#traefik-v382-upgrade). It restores the previous
+image tag and, if needed, the ACME certificate volume.
 
 ## Security posture
 
