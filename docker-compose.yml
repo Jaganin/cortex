@@ -3,7 +3,7 @@ services:
   traefik:
     # v3.6+ required for the Docker provider: pre-3.6 Traefik's vendored Docker SDK
     # defaults to API 1.24, which Docker Engine 29 rejects outright. See traefik.yml.
-    image: traefik:v3.6
+    image: traefik:v3.8.2
     container_name: traefik
     restart: unless-stopped
     networks:

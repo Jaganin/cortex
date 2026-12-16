@@ -163,3 +163,105 @@ git pull
 docker compose pull
 docker compose up -d
 ```
+
+## Traefik v3.8.2 upgrade
+
+Run these steps on Cortex with Docker access. Keep the backup outside the checkout and
+retain it until routing and certificate renewal have been checked. The release's
+[v3 migration notes](https://doc.traefik.io/traefik/migrate/v3/) were reviewed for
+the Docker and file providers, routing, TLS, and ACME. The current configuration uses
+neither `clientAuth.caFiles` nor `rootCAs`, which have stricter failure behavior in
+v3.8.1. The Docker provider's minimum API version is 1.40; confirm the host still
+meets it before upgrading. No configuration change is required for the existing
+DuckDNS DNS challenge or `Host` rules.
+
+### Before changing the running container
+
+```bash
+cd /opt/cortex-internet
+docker version
+docker inspect traefik --format 'running image: {{.Config.Image}} ({{.Image}})'
+docker compose ps traefik
+docker compose logs --tail 100 traefik
+openssl s_client -connect auth.jaganin.duckdns.org:443 \
+  -servername auth.jaganin.duckdns.org </dev/null 2>/dev/null \
+  | openssl x509 -noout -dates -ext subjectAltName
+openssl s_client -connect preview.mycgp.jaganin.duckdns.org:443 \
+  -servername preview.mycgp.jaganin.duckdns.org </dev/null 2>/dev/null \
+  | openssl x509 -noout -dates -ext subjectAltName
+```
+
+Record the image and certificate details. Stop if the Docker provider already reports
+errors, the certificates are invalid, or the running image differs unexpectedly from
+the version you intend to replace.
+
+Back up the active configuration, including local secrets, and the **actual mounted
+volume** (its Compose project prefix can vary). Treat the backup as sensitive because
+`acme.json`, `.env`, and `traefik/secrets/` contain credentials and private keys.
+
+```bash
+umask 077
+backup_dir="/var/backups/cortex-traefik-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir -p "$backup_dir"
+cert_volume="$(docker inspect traefik --format '{{range .Mounts}}{{if eq .Destination "/etc/traefik/certs"}}{{.Name}}{{end}}{{end}}')"
+test -n "$cert_volume"
+tar -czf "$backup_dir/config.tar.gz" docker-compose.yml traefik .env
+docker run --rm -v "$cert_volume:/certs:ro" -v "$backup_dir:/backup" \
+  alpine:3.20 tar -C /certs -czf /backup/traefik-certs.tar.gz .
+tar -tzf "$backup_dir/config.tar.gz" | grep -Fx 'docker-compose.yml'
+tar -tzf "$backup_dir/config.tar.gz" | grep -Fx 'traefik/traefik.yml'
+tar -tzf "$backup_dir/traefik-certs.tar.gz" | grep -Fx './acme.json'
+mkdir "$backup_dir/restore-check"
+tar -xzf "$backup_dir/config.tar.gz" -C "$backup_dir/restore-check"
+test -s "$backup_dir/restore-check/traefik/traefik.yml"
+docker run --rm -v "$backup_dir:/backup" alpine:3.20 sh -c \
+  'mkdir /restore && tar -xzf /backup/traefik-certs.tar.gz -C /restore && test -s /restore/acme.json'
+rm -r "$backup_dir/restore-check"
+```
+
+All archive checks must succeed. Keep the `backup_dir` path and `cert_volume` value
+for rollback.
+
+### Deploy and verify
+
+After human review and merge, update the checkout, then recreate **only** Traefik:
+
+```bash
+git pull
+docker compose config --quiet
+docker compose pull traefik
+docker compose up -d --no-deps traefik
+docker inspect traefik --format 'running image: {{.Config.Image}} ({{.Image}}); restarts: {{.RestartCount}}; status: {{.State.Status}}'
+docker compose ps
+docker compose logs --since 10m traefik
+```
+
+Confirm `traefik:v3.8.2` is running without a restart loop, `unhealthy` containers,
+provider errors, or ACME errors. Check an HTTP-to-HTTPS redirect, a public route
+(`auth.jaganin.duckdns.org`), an Authelia-protected file-provider route
+(`traefik.jaganin.duckdns.org`), and the Docker-provider route
+(`leboncoin.jaganin.duckdns.org`, which should require Basic Auth). Verify the
+public and preview wildcard certificates, their expiry and SANs, and subsequent ACME
+renewal in the logs. A successful response from one route alone does not validate
+both providers.
+
+### Roll back if routing or renewal fails
+
+Restore the previous Compose configuration from the verified backup; its image tag
+was `traefik:v3.6`. If ACME data was changed or damaged, stop Traefik before restoring
+the certificate volume. Use the same `backup_dir` and `cert_volume` values recorded
+above:
+
+```bash
+cd /opt/cortex-internet
+docker compose stop traefik
+tar -xzf "$backup_dir/config.tar.gz" docker-compose.yml traefik
+# Only if ACME data needs restoration:
+docker run --rm -v "$cert_volume:/certs" -v "$backup_dir:/backup:ro" \
+  alpine:3.20 sh -c 'cd /certs && tar -xzf /backup/traefik-certs.tar.gz'
+docker compose up -d --no-deps traefik
+docker compose ps traefik
+docker compose logs --tail 100 traefik
+```
+
+Recheck the public and protected routes and the certificate after rollback.
